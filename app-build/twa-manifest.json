@@ -1,8 +1,8 @@
 {
   "packageId": "com.badneighbor.vr",
   "host": "herbs2202.github.io",
-  "name": "Bad Neighbor",
-  "launcherName": "Bad Neighbor",
+  "name": "Trespass",
+  "launcherName": "Trespass",
   "display": "standalone",
   "themeColor": "#04140A",
   "navigationColor": "#000000",
@@ -17,8 +17,8 @@
     "path": "./android.keystore",
     "alias": "android"
   },
-  "appVersionName": "8.1",
-  "appVersionCode": 1,
+  "appVersionName": "8.2",
+  "appVersionCode": 2,
   "shortcuts": [],
   "generatorApp": "bubblewrap-cli",
   "webManifestUrl": "https://herbs2202.github.io/manifest.webmanifest",
@@ -30,5 +30,5 @@
   "orientation": "landscape",
   "fingerprints": [],
   "enableSiteSettingsShortcut": false,
-  "appVersion": "8.1"
+  "appVersion": "8.2"
 }

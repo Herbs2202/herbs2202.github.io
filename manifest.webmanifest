@@ -1,7 +1,7 @@
 {
-  "name": "Bad Neighbor",
-  "short_name": "Bad Neighbor",
-  "description": "Sneak into the neighbor's house, steal his stuff and rescue the kid. Watch out for Gween Gween.",
+  "name": "Trespass",
+  "short_name": "Trespass",
+  "description": "Sneak into the neighbor's house, steal his stuff and get the kid out of the basement. Don't wake what lives in the backyard.",
   "start_url": "/?app=1",
   "scope": "/",
   "display": "standalone",
@@ -9,8 +9,23 @@
   "background_color": "#000000",
   "theme_color": "#04140a",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }
