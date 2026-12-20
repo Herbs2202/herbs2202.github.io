@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.badneighbor.vr",
+    "sha256_cert_fingerprints": ["BC:99:D6:FD:2E:EB:64:27:06:A6:D1:E6:23:72:78:47:32:89:2C:ED:11:7D:D2:77:28:2F:5D:18:8E:A5:49:39"]
+  }
+}]

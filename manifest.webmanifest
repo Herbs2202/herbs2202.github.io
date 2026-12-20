@@ -1,0 +1,16 @@
+{
+  "name": "Bad Neighbor",
+  "short_name": "Bad Neighbor",
+  "description": "Sneak into the neighbor's house, steal his stuff and rescue the kid. Watch out for Gween Gween.",
+  "start_url": "/?app=1",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#000000",
+  "theme_color": "#04140a",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

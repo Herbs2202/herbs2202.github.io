@@ -1,0 +1,52 @@
+name: Build Quest app
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version name
+        default: "8.1"
+      code:
+        description: Version code (must go up every update)
+        default: "1"
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Install Meta Bubblewrap
+        run: npm install --global @meta-quest/bubblewrap-cli
+      - name: Make the Android project
+        run: |
+          mkdir -p ~/.bubblewrap
+          echo "{\"jdkPath\":\"$JAVA_HOME\",\"androidSdkPath\":\"$ANDROID_HOME\"}" > ~/.bubblewrap/config.json
+          mkdir twa && cd twa
+          sed -e "s/HOSTNAME.github.io/${{ github.repository_owner }}.github.io/g" ../app-build/twa-manifest.json \
+            | jq --arg v "${{ inputs.version }}" --argjson c "${{ inputs.code }}" '.appVersionName=$v | .appVersionCode=$c' > twa-manifest.json
+          echo "${{ secrets.KEYSTORE_B64 }}" | base64 -d > android.keystore
+          bubblewrap update --skipVersionUpgrade < /dev/null
+          sed -i 's/jcenter()/mavenCentral()/' build.gradle
+          sed -i 's/^\(\s*\)targetSdkVersion .*/\1\/\/noinspection ExpiredTargetSdkVersion\n\1targetSdkVersion 34/; s/^\(\s*\)targetSdk .*/\1\/\/noinspection ExpiredTargetSdkVersion\n\1targetSdk 34/' app/build.gradle
+          grep -n "targetSdk\|horizonOSAppMode" app/build.gradle || true
+      - name: Build and sign
+        env:
+          BUBBLEWRAP_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASS }}
+          BUBBLEWRAP_KEY_PASSWORD: ${{ secrets.KEYSTORE_PASS }}
+        run: |
+          cd twa
+          bubblewrap build --skipPwaValidation < /dev/null
+          cp app-release-signed.apk ../Bad_Neighbor_Quest_App.apk
+      - name: Put it on the downloads page
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete app-${{ inputs.version }} --yes --cleanup-tag 2>/dev/null || true
+          gh release create app-${{ inputs.version }} Bad_Neighbor_Quest_App.apk --title "Bad Neighbor Quest app ${{ inputs.version }}" --notes "Install once with SideQuest. Game updates come from the website, so you only need a new app if this one changes."
