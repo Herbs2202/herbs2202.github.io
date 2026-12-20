@@ -23,6 +23,8 @@ jobs:
         run: npm install --global @meta-quest/bubblewrap-cli
       - name: Make the Android project
         run: |
+          [ -e "$ANDROID_HOME/bin" ] || sudo ln -s "$ANDROID_HOME/cmdline-tools/latest/bin" "$ANDROID_HOME/bin"
+          ls "$ANDROID_HOME" "$ANDROID_HOME/bin"
           mkdir -p ~/.bubblewrap
           echo "{\"jdkPath\":\"$JAVA_HOME\",\"androidSdkPath\":\"$ANDROID_HOME\"}" > ~/.bubblewrap/config.json
           mkdir twa && cd twa
