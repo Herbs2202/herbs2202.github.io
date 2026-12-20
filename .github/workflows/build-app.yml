@@ -1,13 +1,10 @@
 name: Build Quest app
 on:
+  push:
+    paths:
+      - app-build/**
+      - .github/workflows/build-app.yml
   workflow_dispatch:
-    inputs:
-      version:
-        description: Version name
-        default: "8.1"
-      code:
-        description: Version code (must go up every update)
-        default: "1"
 permissions:
   contents: write
 jobs:
@@ -29,24 +26,21 @@ jobs:
           mkdir -p ~/.bubblewrap
           echo "{\"jdkPath\":\"$JAVA_HOME\",\"androidSdkPath\":\"$ANDROID_HOME\"}" > ~/.bubblewrap/config.json
           mkdir twa && cd twa
-          sed -e "s/HOSTNAME.github.io/${{ github.repository_owner }}.github.io/g" ../app-build/twa-manifest.json \
-            | jq --arg v "${{ inputs.version }}" --argjson c "${{ inputs.code }}" '.appVersionName=$v | .appVersionCode=$c' > twa-manifest.json
-          echo "${{ secrets.KEYSTORE_B64 }}" | base64 -d > android.keystore
+          cp ../app-build/twa-manifest.json twa-manifest.json
+          echo "VER=$(jq -r .appVersionName twa-manifest.json)" >> $GITHUB_ENV
           bubblewrap update --skipVersionUpgrade < /dev/null
           sed -i 's/jcenter()/mavenCentral()/' build.gradle
           sed -i 's/^\(\s*\)targetSdkVersion .*/\1\/\/noinspection ExpiredTargetSdkVersion\n\1targetSdkVersion 34/; s/^\(\s*\)targetSdk .*/\1\/\/noinspection ExpiredTargetSdkVersion\n\1targetSdk 34/' app/build.gradle
           grep -n "targetSdk\|horizonOSAppMode" app/build.gradle || true
-      - name: Build and sign
-        env:
-          BUBBLEWRAP_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASS }}
-          BUBBLEWRAP_KEY_PASSWORD: ${{ secrets.KEYSTORE_PASS }}
+      - name: Build (unsigned; it gets signed with the app key afterwards)
         run: |
           cd twa
-          bubblewrap build --skipPwaValidation < /dev/null
-          cp app-release-signed.apk ../Bad_Neighbor_Quest_App.apk
+          bubblewrap build --skipPwaValidation --skipSigning < /dev/null
+          ls -la *.apk
+          cp app-release-unsigned-aligned.apk ../Bad_Neighbor_Quest_App_unsigned.apk
       - name: Put it on the downloads page
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release delete app-${{ inputs.version }} --yes --cleanup-tag 2>/dev/null || true
-          gh release create app-${{ inputs.version }} Bad_Neighbor_Quest_App.apk --title "Bad Neighbor Quest app ${{ inputs.version }}" --notes "Install once with SideQuest. Game updates come from the website, so you only need a new app if this one changes."
+          gh release delete build-$VER --yes --cleanup-tag 2>/dev/null || true
+          gh release create build-$VER Bad_Neighbor_Quest_App_unsigned.apk --prerelease --title "Unsigned build $VER" --notes "Unsigned build. The signed app is made from this."
